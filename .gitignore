@@ -1,0 +1,16 @@
+/data/
+/attachments/
+/work/
+/scratch/
+/shared/
+.env
+.env.*
+*.sqlite*
+*.p8
+*.p12
+*.mobileprovision
+*.ipa
+*.xcarchive/
+xcuserdata/
+DerivedData/
+.DS_Store

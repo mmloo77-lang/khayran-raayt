@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff4e6">
+<title>خيراً رأيت | تفسير الأحلام</title>
+<link rel="icon" href="assets/logo.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body data-page="home">
+<header class="top">
+ <div class="wrap bar">
+  <a href="#home" class="brand"><span class="mark"><img src="assets/logo.svg" alt=""></span> خيراً رأيت</a>
+  <nav aria-label="التنقل الرئيسي">
+   <a href="#home">الرئيسية</a><a href="#history">أحلامي</a><a href="#interpreters">المفسّرون</a><a href="#call">مكالمة صوتية</a><a href="#wallet">النقاط</a><a href="#account" id="account-nav">حسابي</a>
+  </nav>
+  <span class="preview">نسخة تجريبية</span>
+ </div>
+</header>
+<main class="wrap" id="main">
+ <section id="home" class="view home-screen">
+  <div class="home-bar">
+   <div class="home-brand-group">
+    <button type="button" class="back home-back" id="home-back" data-back aria-label="رجوع" title="رجوع" disabled><span aria-hidden="true">→</span></button>
+    <a class="home-brand" href="#account" aria-label="خيراً رأيت، حسابي">خيراً رأيت</a>
+   </div>
+   <a class="home-history" href="#wallet" id="home-points">٠ نقطة</a>
+  </div>
+  <h1>شنو شفت<br>في منامك؟</h1>
+  <a id="home-record" class="home-record" href="#compose/voice" aria-label="سجّل حلمك">
+   <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <rect x="9" y="3" width="6" height="11" rx="3"/>
+    <path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>
+   </svg>
+  </a>
+  <a class="home-write" href="#compose">أو اكتب حلمك</a>
+ </section>
+ <section id="compose" class="view panel" hidden>
+  <a class="back" href="#home" data-back aria-label="رجوع" title="رجوع"><span aria-hidden="true">→</span></a>
+  <h1 id="compose-title">أضف حلمك</h1>
+  <p class="sub">اذكر التفاصيل اللي تتذكرها وكيف كان شعورك في الحلم.</p>
+  <form id="dream-form">
+   <label for="title">عنوان الحلم <small>اختياري</small></label>
+   <input id="title" name="title" maxlength="80" placeholder="مثلاً، حلم عن البحر">
+   <fieldset class="voice">
+    <legend>سجّل حلمك بالصوت</legend>
+    <div class="voice-actions">
+     <button class="button orange" id="record" type="button">ابدأ التسجيل</button>
+     <button class="button purple" id="stop-record" type="button" hidden>أوقف التسجيل</button>
+     <button class="button outline-dark" id="remove-record" type="button" hidden>احذف التسجيل</button>
+    </div>
+    <p id="record-status" role="status">التسجيل حتى دقيقتين ويُحفظ في هذا المتصفح.</p>
+    <audio id="record-preview" controls aria-label="معاينة تسجيل الحلم" hidden></audio>
+   </fieldset>
+   <label for="dream">تفاصيل الحلم كتابةً <small>اختيارية عند إرفاق تسجيل</small></label>
+   <textarea id="dream" name="dream" rows="5" maxlength="3000" placeholder="شفت في منامي…"></textarea>
+   <fieldset><legend>من تبي يفسّر حلمك؟</legend>
+    <div class="toggles">
+     <label><input type="checkbox" id="ai" checked> الذكاء الاصطناعي <small>مجاني دائمًا</small></label>
+     <label><input type="checkbox" id="human"> مفسّر تختاره</label>
+    </div>
+   </fieldset>
+   <fieldset id="people-field" hidden><legend>اختر مفسّراً واحداً <small>حسابات تجريبية</small></legend><div id="people-select" class="people"></div><p id="selection-count" class="selection-count" aria-live="polite"></p></fieldset>
+   <fieldset id="reply-options" hidden>
+    <legend>كيف تبي الرد؟</legend>
+    <div class="toggles">
+     <label><input type="radio" name="reply" value="voice"> رد صوتي</label>
+     <label><input type="radio" name="reply" value="written" checked> رد كتابي</label>
+    </div>
+   </fieldset>
+   <div id="human-price" class="voice" hidden>
+    <strong id="human-price-text"></strong>
+    <a id="human-charge-link" href="#wallet" hidden>عبّئ رصيدك ←</a>
+   </div>
+   <p class="error" id="form-error" role="alert"></p>
+   <button class="button purple" type="submit">احفظ الحلم واعرض الردود ←</button>
+  </form>
+ </section>
+ <section id="history" class="view panel" hidden>
+  <a class="back" href="#home" data-back aria-label="رجوع" title="رجوع"><span aria-hidden="true">→</span></a>
+  <div class="section-head"><h1>أحلامي</h1><a class="button purple" href="#compose">+ حلم جديد</a></div>
+  <p class="sub">أحلامك والردود عليها.</p>
+  <div id="history-list"></div>
+ </section>
+ <section id="detail" class="view panel" hidden>
+  <a class="back" href="#history" data-back aria-label="رجوع" title="رجوع"><span aria-hidden="true">→</span></a>
+  <div id="dream-detail"></div>
+ </section>
+ <section id="interpreters" class="view panel" hidden>
+  <a class="back" href="#home" data-back aria-label="رجوع" title="رجوع"><span aria-hidden="true">→</span></a>
+  <h1>المفسّرون</h1>
+  <p class="sub">اختر مفسّراً واحداً لإرسال حلمك إليه. هذه الحسابات للعرض التجريبي.</p>
+  <div id="directory" class="people"></div>
+  <section id="request-history" hidden>
+   <h2>طلبات الاتصال</h2>
+   <div id="request-list" class="people"></div>
+  </section>
+ </section>
+ <section id="request" class="view panel" hidden>
+  <a class="back" href="#interpreters" data-back aria-label="رجوع" title="رجوع"><span aria-hidden="true">→</span></a>
+  <h1>طلب اتصال</h1>
+  <p id="request-recipient" class="sub"></p>
+  <form id="request-form">
+   <label for="request-message">رسالة للمفسّر <small>اختيارية</small></label>
+   <textarea id="request-message" name="message" rows="4" maxlength="500" placeholder="مثلاً، متى يناسبك الاتصال؟"></textarea>
+   <button type="submit" class="button purple">احفظ طلب الاتصال</button>
+   <p id="request-status" role="status"></p>
+  </form>
+ </section>
+ <section id="call" class="view panel" hidden>
+  <a class="back" href="#home" data-back aria-label="رجوع" title="رجوع"><span aria-hidden="true">→</span></a>
+  <h1>مكالمة صوتية</h1>
+  <p id="call-recipient" class="sub" hidden></p>
+  <p id="call-intro" class="sub">أنشئ رابط دعوة وشاركه مع الشخص اللي تبي تكلمه.</p>
+  <div id="call-pricing" class="voice">
+   <strong id="call-price"></strong>
+   <p>تُخصم النقاط من رصيد صاحب الدعوة عند انضمام الطرف الثاني.</p>
+   <a href="#wallet" id="call-topup" hidden>عبّئ رصيدك ←</a>
+  </div>
+  <div class="voice-actions call-actions">
+   <button id="call-start" class="button purple" type="button">أنشئ رابط المكالمة</button>
+   <button id="call-mute" class="button outline-dark" type="button" hidden>اكتم الميكروفون</button>
+   <button id="call-end" class="button orange" type="button" hidden>أنهِ المكالمة</button>
+  </div>
+  <div id="call-invite-box" class="voice" hidden>
+   <label for="call-invite">رابط الدعوة لشخص واحد</label>
+   <input id="call-invite" readonly dir="ltr">
+   <button id="call-copy" class="button outline-dark" type="button">انسخ الرابط</button>
+  </div>
+  <p id="call-status" role="status"></p>
+ </section>
+ <section id="wallet" class="view panel wallet" hidden>
+  <a class="back" id="wallet-back" href="#home" data-back aria-label="رجوع" title="رجوع"><span aria-hidden="true">→</span></a>
+  <div class="section-head"><h1>اشحن نقاطك</h1><a href="#account" class="account-link">حسابي ←</a></div>
+  <div class="wallet-balance"><span>رصيدك</span><strong id="wallet-points">٠ نقطة</strong><a href="#history">أحلامي ←</a></div>
+  <div class="wallet-reward">
+   <strong>تفسير صوتي مجاني كل شهر</strong>
+   <p id="reward-status"></p>
+   <p id="wallet-reply-price"></p>
+   <a href="#compose/human">اطلب تفسير حلم ←</a>
+  </div>
+  <p id="account-payments" hidden>الدفع الفعلي عبر كي نت وفيزا بانتظار ربط شركة الدفع في الكويت.</p>
+  <form id="wallet-form">
+   <fieldset><legend>اختر الباقة</legend>
+    <div id="wallet-packages" class="wallet-packages"></div>
+   </fieldset>
+   <fieldset><legend>طريقة الدفع</legend>
+    <div class="wallet-methods">
+     <label><input type="radio" name="method" value="KNET" checked> كي نت</label>
+     <label><input type="radio" name="method" value="Visa"> فيزا</label>
+    </div>
+   </fieldset>
+   <p>الدفع الفعلي يتفعّل بعد الاتفاق مع شركة الدفع في الكويت.</p>
+   <button type="submit" class="button orange">جرّب تعبئة الرصيد</button>
+   <p id="wallet-status" role="status"></p>
+  </form>
+  <section id="wallet-activity" hidden>
+   <h2>حركة النقاط</h2>
+   <ul id="wallet-transactions"></ul>
+  </section>
+ </section>
+ <section id="account" class="view panel" hidden>
+  <a class="back" href="#home" data-back aria-label="رجوع" title="رجوع"><span aria-hidden="true">→</span></a>
+  <h1>حسابي</h1>
+  <div id="account-guest">
+   <div class="voice-actions">
+    <button type="button" id="login-mode" class="button purple">دخول</button>
+    <button type="button" id="register-mode" class="button outline-dark">حساب جديد</button>
+   </div>
+   <form id="account-form">
+    <label id="account-name-label" for="account-name" hidden>الاسم</label>
+    <input id="account-name" name="name" maxlength="70" autocomplete="name" hidden disabled>
+    <label for="account-username">اسم المستخدم</label>
+    <input id="account-username" name="username" dir="ltr" minlength="3" maxlength="32" pattern="[a-zA-Z0-9._\-]+" autocomplete="username" required>
+    <small>استخدم أحرفًا إنجليزية أو أرقامًا.</small>
+    <label for="account-password">كلمة المرور</label>
+    <input id="account-password" name="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required>
+    <button class="button purple" type="submit" id="account-submit">تسجيل الدخول</button>
+   </form>
+  </div>
+  <div id="account-signed" hidden>
+   <p id="account-greeting"></p>
+   <div class="voice-actions">
+    <a id="account-dashboard-link" class="button purple" href="#dashboard" hidden>لوحة المفسّر</a>
+    <a id="account-history-link" class="button purple" href="#history">أحلامي</a>
+    <button type="button" id="account-logout" class="button outline-dark">تسجيل الخروج</button>
+   </div>
+   <details id="account-delete">
+    <summary>حذف الحساب</summary>
+    <p>يُحذف حسابك وأحلامك وتسجيلاتك وطلبات الاتصال نهائيًا، وينتهي تسجيل الدخول على كل الأجهزة. ينتهي رصيد الحساب، ويُحتفظ بحركات النقاط دون بيانات تعريفية.</p>
+    <form id="account-delete-form">
+     <label for="account-delete-password">أدخل كلمة المرور لتأكيد الحذف</label>
+     <input type="password" id="account-delete-password" name="password" autocomplete="current-password" required minlength="10" maxlength="128">
+     <div class="voice-actions">
+      <button type="submit" class="button danger">احذف حسابي نهائيًا</button>
+      <button type="button" id="account-delete-cancel" class="button outline-dark">إلغاء</button>
+     </div>
+     <p id="account-delete-status" class="error" role="status"></p>
+    </form>
+   </details>
+  </div>
+  <p id="account-status" role="status"></p>
+ </section>
+ <section id="dashboard" class="view panel" hidden>
+  <a class="back" href="#account" data-back aria-label="رجوع" title="رجوع"><span aria-hidden="true">→</span></a>
+  <h1>لوحة المفسّر</h1>
+  <p id="dashboard-status" role="status"></p>
+  <div class="voice-actions">
+   <label class="person"><input type="checkbox" id="dashboard-available"> متاح للاتصال</label>
+   <button type="button" class="button outline-dark" id="dashboard-refresh">حدّث الطلبات</button>
+  </div>
+  <h2>الأحلام الواردة</h2>
+  <div id="dashboard-dreams"></div>
+  <h2>طلبات الاتصال</h2>
+  <div id="dashboard-requests"></div>
+ </section>
+</main>
+<footer class="wrap"><span>خيراً رأيت</span><span>تفسير الأحلام قراءة اجتهادية.</span></footer>
+</body>
+</html>

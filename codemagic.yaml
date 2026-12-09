@@ -1,0 +1,49 @@
+workflows:
+  khayran-testflight:
+    name: Khayran Raayt TestFlight
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: khayran-app-store
+    environment:
+      xcode: latest
+      groups:
+        - khayran-testflight
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: app.tastekin.beta
+      vars:
+        APP_STORE_APPLE_ID: "6844977919"
+    scripts:
+      - name: Check tester backend and set build version
+        script: |
+          set -eu
+          python3 - <<'PY'
+          import os
+          import re
+          from urllib.request import urlopen
+          import json
+
+          host = os.environ.get("APP_BACKEND_HOST", "")
+          if not re.fullmatch(r"(?:[a-zA-Z0-9-]+\.)+[a-zA-Z]{2,63}", host):
+              raise SystemExit("Set APP_BACKEND_HOST to the HTTPS hostname accessible to testers.")
+          with urlopen("https://" + host + "/api/account", timeout=15) as response:
+              if json.load(response) != {"account": None}:
+                  raise SystemExit("The backend account endpoint did not return the expected response.")
+          PY
+          latest="$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID")"
+          latest="${latest:-0}"
+          case "$latest" in *[!0-9]*) echo "Could not determine the latest build number"; exit 1;; esac
+          sed -i '' "s/^APP_BACKEND_HOST =.*/APP_BACKEND_HOST = $APP_BACKEND_HOST/" ios/TestFlight.xcconfig
+          sed -i '' "s/^CURRENT_PROJECT_VERSION =.*/CURRENT_PROJECT_VERSION = $((latest + 1))/" ios/TestFlight.xcconfig
+      - name: Apply App Store signing profiles
+        script: xcode-project use-profiles
+      - name: Archive and export IPA
+        script: |
+          xcode-project build-ipa --project ios/KhayranRaayt.xcodeproj --scheme KhayranRaayt
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
