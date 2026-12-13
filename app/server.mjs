@@ -87,6 +87,9 @@ async function signal(request, response) {
 createServer(async (request, response) => {
   try {
     const path = new URL(request.url, 'http://localhost').pathname;
+    if (path === '/api/health') return request.method === 'GET'
+      ? json(response, 200, { app: 'khayran-raayt', bundleId: 'app.tastekin.beta', status: 'ok' })
+      : json(response, 405);
     if (path === '/api/account' || path.startsWith('/api/account/')) return await accountApi(request, response, path);
     if (path === '/api/call') return await signal(request, response);
     if (!['GET', 'HEAD'].includes(request.method) || !Object.hasOwn(files, path)) return json(response, 404);

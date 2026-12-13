@@ -1,17 +1,66 @@
 # خيراً رأيت
 
-يشغّل هذا المستودع تطبيق الويب وخادمه، ويضم مشروع iPhone وإعداد بناء TestFlight على macOS عبر Codemagic.
+تطبيق **خيراً رأيت** وخادمه في هذا المستودع، ومشروع iPhone الأصلي داخل `ios/`.
 
-## تشغيل خادم الويب
+## هوية التطبيق
 
-يتطلب Node.js 24. شغّل `node app/server.mjs` من جذر المستودع. يستمع الخادم على المنفذ 3000 افتراضيًا، ويمكن تغييره عبر `APP_PORT`. عيّن `APP_DATABASE` إلى ملف SQLite على مساحة تخزين دائمة عند نشر الخادم. يحتاج تطبيق iPhone إلى عنوان HTTPS يستطيع المختبرون الوصول إليه.
+| البيان | القيمة |
+| --- | --- |
+| اسم App Store Connect | `khairaright` |
+| Apple ID | `6844977919` |
+| Bundle ID | `app.tastekin.beta` |
+| مشروع Xcode | `ios/KhayranRaayt.xcodeproj` |
+| Scheme | `KhayranRaayt` |
 
-## نشر خادم الاختبار
+## تشغيل الخادم
 
-ابنِ الصورة بتشغيل `docker build -t khayran-raayt .` من جذر المستودع. في الاستضافة، اربط مساحة تخزين دائمة قابلة للكتابة لمستخدم الحاوية بالمسار `/srv/khayran/data`، ووجّه HTTPS إلى منفذ التطبيق 3000. استخدم نسخة خادم واحدة مع ملف SQLite ومساحة التخزين نفسها. بعد النشر، يفترض أن يعيد مسار `/api/account` الطلب غير المسجّل بصيغة JSON فيها `{"account":null}`. عيّن اسم مضيف النشر في Codemagic قبل بناء نسخة TestFlight.
+يتطلب Node.js 24. شغّل `node app/server.mjs` من جذر المستودع. المنفذ الافتراضي
+`3000` ويمكن تغييره بواسطة `APP_PORT`. عند النشر، اضبط `APP_DATABASE` على ملف
+SQLite في مساحة تخزين دائمة، واستخدم نسخة خادم واحدة مع الملف نفسه.
 
-## نسخة TestFlight
+يمكن بناء الحاوية بواسطة `docker build -t khayran-raayt .`. اربط مساحة تخزين
+دائمة قابلة للكتابة لمستخدم الحاوية بالمسار `/srv/khayran/data`، ووجّه HTTPS إلى
+منفذ التطبيق `3000`.
 
-اربط هذا المستودع في Codemagic، وسمّ تكامل App Store Connect باسم `khayran-app-store`. خزّن مفاتيح Apple في إعدادات التكامل. أضف مجموعة متغيرات باسم `khayran-testflight` تتضمن `APP_BACKEND_HOST` باسم المضيف فقط، ثم شغّل سير العمل **Khayran Raayt TestFlight**. معرّف الحزمة `app.tastekin.beta` ورقم التطبيق `6844977919`.
+بعد النشر يجب أن يعيد `/api/health`:
 
-يرفع سير العمل النسخة الموقّعة إلى App Store Connect بعد البناء. إدارة المختبرين ومراجعة الاختبار الخارجي تتم في TestFlight. راجع ملف `ios/README.md` لإعداد Xcode اليدوي.
+```json
+{"app":"khayran-raayt","bundleId":"app.tastekin.beta","status":"ok"}
+```
+
+ويعيد `/api/account` للطلب غير المسجّل:
+
+```json
+{"account":null}
+```
+
+## TestFlight بدون Codemagic
+
+المسار المعتمد هو **Xcode Cloud**، مع توقيع تديره Apple. لا يحتاج المستودع إلى
+مفاتيح `.p8` أو شهادات `.p12` أو ملفات Provisioning Profile.
+
+التفعيل الأول يتم داخل Xcode على Mac بحساب Apple الذي يملك التطبيق:
+
+1. افتح `ios/KhayranRaayt.xcodeproj`، واختر فريق Apple الصحيح مع **Automatically manage signing**. أبقِ Bundle ID الحالي `app.tastekin.beta`.
+2. من **Product → Xcode Cloud → Create Workflow** اختَر `KhayranRaayt` واربط مستودع GitHub هذا والفرع `main`.
+3. أضف متغير `APP_BACKEND_HOST` في إعدادات Workflow، باسم مضيف الخادم العام فقط، مثل `app.your-company.com`، دون `https://` أو مسار.
+4. استخدم Archive للـiOS، وأضف إجراء توزيع إلى مجموعة المختبرين الداخليين في TestFlight. اضبط رقم البناء التالي ليكون أعلى من آخر رقم موجود في التطبيق على App Store Connect.
+5. شغّل البناء. بعد التفعيل الأول يمكن إدارة البناء وWorkflow من تبويب Xcode Cloud داخل App Store Connect.
+
+يشغّل Xcode Cloud الملف `ios/ci_scripts/ci_post_clone.sh` تلقائيًا. يتحقق السكربت
+من هوية المنتج والفريق وعنوان الخادم قبل إنشاء `ios/Build.generated.xcconfig`.
+ويستخدم رقم البناء والفريق اللذين توفرهما Apple، دون حفظ أسرار توقيع.
+
+راجع [تعليمات iOS](ios/README.md) للتفاصيل. ربط حساب Apple ونجاح Archive والرفع
+إلى TestFlight وتثبيت النسخة على جهاز فعلي مراحل منفصلة؛ تجهيز الكود أو نجاح
+الفحص غير الموقّع لا يعني وصول نسخة إلى TestFlight.
+
+## الفحوص
+
+```sh
+python3 -m unittest discover -s tests -p 'test_*.py'
+node --test tests/backend-health.test.mjs
+```
+
+يفحص GitHub Actions هوية التطبيق والخادم، ويجمع تطبيق iPhone على macOS بدون
+توقيع وبدون مفاتيح Apple. لا يشغّل هذا الفحص نشرًا أو إرسالًا إلى App Review.
