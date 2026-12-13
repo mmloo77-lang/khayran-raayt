@@ -1,7 +1,8 @@
-// Bundle identifier from the existing khairaright App Store Connect record (Apple ID 6844977919).
-// Set the signing team and HTTPS backend host before archiving.
-PRODUCT_BUNDLE_IDENTIFIER = app.tastekin.beta
+// The registered bundle identifier is explicit in both Xcode target configurations.
+// Xcode Cloud supplies the selected team, tester backend and build number below.
 DEVELOPMENT_TEAM =
 APP_BACKEND_HOST =
 MARKETING_VERSION = 1.0
 CURRENT_PROJECT_VERSION = 1
+
+#include? "Build.generated.xcconfig"

@@ -13,6 +13,7 @@
  <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
  <key>KhayranBackendHost</key><string>$(APP_BACKEND_HOST)</string>
  <key>LSRequiresIPhoneOS</key><true/>
+ <key>ITSAppUsesNonExemptEncryption</key><false/>
  <key>NSMicrophoneUsageDescription</key><string>نستخدم الميكروفون عند تسجيل حلمك أو المشاركة في مكالمة صوتية.</string>
  <key>UILaunchScreen</key><dict/>
  <key>UISupportedInterfaceOrientations</key>

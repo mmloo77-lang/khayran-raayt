@@ -14,3 +14,16 @@
 xcuserdata/
 DerivedData/
 .DS_Store
+
+# Local build settings and private signing material stay outside source control.
+ios/Build.generated.xcconfig
+DerivedData/
+build/
+.verification/
+.env
+.env.*
+*.p8
+*.p12
+*.mobileprovision
+*.key
+__pycache__/

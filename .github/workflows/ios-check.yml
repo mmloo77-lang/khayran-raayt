@@ -1,0 +1,44 @@
+name: Check Khayran iPhone app
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: khayran-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+      - name: Check build preparation and identity boundaries
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+      - name: Check JavaScript syntax
+        run: |
+          for file in app/*.js app/*.mjs; do node --check "$file"; done
+      - name: Test the isolated backend readiness endpoints
+        run: node --test tests/backend-health.test.mjs
+  native:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Validate the iOS property list
+        run: plutil -lint ios/KhayranRaayt/Info.plist
+      - name: Compile the actual iPhone app without signing
+        run: |
+          xcodebuild -project ios/KhayranRaayt.xcodeproj \
+            -scheme KhayranRaayt -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/khayran-derived" \
+            CODE_SIGNING_ALLOWED=NO build
